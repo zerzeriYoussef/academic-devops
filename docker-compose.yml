@@ -1,0 +1,44 @@
+version: '3.8'
+services:
+  service-a:
+    image: service-a:1.0
+    # ADD THIS SECTION: Tells Docker where the Dockerfile and source files are
+    build:
+      context: ./service-a 
+    ports:
+      - "5001:5000"
+
+  service-b:
+    image: service-b:1.0
+    # ADD THIS SECTION: Tells Docker where the Dockerfile and source files are
+    build:
+      context: ./service-b
+    ports:
+      - "5002:5000"
+
+  registry:
+    image: registry:2
+    ports:
+      - "5000:5000"
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    volumes:
+      - /:/rootfs:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    ports:
+      - "8080:8080"
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
